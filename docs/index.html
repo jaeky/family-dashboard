@@ -177,7 +177,7 @@
     .context-action:hover { background: white; }
     .tomorrow-card {
       flex: 0 1 auto;
-      max-width: 100%;
+      max-width: min(100%, 295px);
       padding: 5px 7px 5px 9px;
       border-color: #dcd0f2;
       background: #f0e7fb;
@@ -199,6 +199,30 @@
     .schedule-dialog label { display: flex; align-items: center; gap: 9px; min-height: 42px; font-weight: 700; }
     .schedule-dialog input { accent-color: var(--purple); }
     .schedule-actions { display: flex; gap: 8px; justify-content: end; margin-top: 9px; }
+    .side-panels { display: grid; min-width: 0; gap: 15px; }
+    .agenda-panel { padding: 15px clamp(15px, 2vw, 23px); }
+    .agenda-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .agenda-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 5px; }
+    .agenda-heading h2 { font-size: clamp(1.12rem, 2vw, 1.4rem); }
+    .agenda-items { display: grid; gap: 7px; margin: 10px 0 0; padding: 0; list-style: none; }
+    .agenda-items:empty { margin-top: 0; }
+    .agenda-item { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 9px; padding: 7px 9px; border-radius: 10px; background: #f5edf9; overflow-wrap: anywhere; }
+    .agenda-item :is(time, span) { color: #664a7d; font-size: .87rem; font-weight: 750; }
+    .agenda-item strong { min-width: 0; font-size: .95rem; }
+    .calendar-notice { margin-top: 8px; color: var(--muted); font-size: .875rem; }
+    .calendar-settings .calendar-field { display: grid; gap: 6px; margin: 11px 0; }
+    .calendar-settings input, .calendar-settings select {
+      min-width: 0;
+      width: 100%;
+      min-height: 42px;
+      padding: 7px 9px;
+      border: 1px solid #cab9da;
+      border-radius: 9px;
+      background: white;
+      color: inherit;
+      font: inherit;
+    }
+    .calendar-settings a { color: inherit; }
     .tiles {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -461,6 +485,7 @@
     @media (max-width: 760px) {
       .page { padding-top: max(17px, env(safe-area-inset-top)); }
       .board { grid-template-columns: 1fr; }
+      .agenda-panel { order: -1; }
       .panel { border-radius: 24px; }
       .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .tile { min-height: 114px; }
@@ -473,7 +498,7 @@
       .routines { width: 100%; }
       .routine-choice { flex: 1; min-width: 0; }
       .routine-symbol { width: 40px; height: 40px; }
-      .tomorrow-card { flex-basis: 100%; }
+      .tomorrow-card { flex-basis: 100%; max-width: 100%; }
       .morning-details { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 6px; }
       .morning-details .context-card { gap: 5px; padding-inline: 6px; }
       .morning-details .context-icon { width: 28px; font-size: 1.4rem; }
@@ -504,13 +529,13 @@
             <span class="routine-symbol" id="routine-symbol" aria-hidden="true"></span>
             <h2 id="routine-heading"></h2>
           </div>
-          <section class="context-card tomorrow-card" id="tomorrow-card" aria-label="내일 일정" hidden>
-            <span class="context-icon" id="tomorrow-icon" aria-hidden="true"></span>
+          <section class="context-card tomorrow-card" id="attendance-card" aria-label="어린이집 일정">
+            <span class="context-icon" id="attendance-icon" aria-hidden="true"></span>
             <div class="context-copy">
-              <strong class="context-main" id="tomorrow-summary"></strong>
-              <span class="context-meta" id="tomorrow-meta"></span>
+              <strong class="context-main" id="attendance-summary"></strong>
+              <span class="context-meta" id="attendance-meta"></span>
             </div>
-            <button class="context-action" id="schedule-button" type="button" aria-label="내일 어린이집 일정 변경">변경</button>
+            <button class="context-action" id="schedule-button" type="button" aria-label="어린이집 일정 변경">변경</button>
           </section>
         </div>
         <div class="morning-details" id="morning-details" hidden>
@@ -546,6 +571,7 @@
         </section>
       </section>
 
+      <div class="side-panels">
       <section class="panel timer-panel" id="timer-panel" aria-labelledby="timer-heading">
         <div class="timer-heading">
           <h2 id="timer-heading">무지개 타이머</h2>
@@ -573,11 +599,23 @@
         </div>
         <p class="audio-note" id="audio-note" role="status" hidden>소리 알람을 켤 수 없어요. 기기에서 소리가 허용됐는지 확인해 주세요.</p>
       </section>
+      <section class="panel agenda-panel" aria-labelledby="agenda-heading">
+        <div class="agenda-heading">
+          <h2 id="agenda-heading"><span aria-hidden="true">🗓️</span> <span id="agenda-title">오늘 일정</span></h2>
+          <div class="agenda-actions">
+            <button class="context-action" id="calendar-refresh" type="button" aria-label="구글 캘린더 일정 갱신" hidden>갱신</button>
+            <button class="context-action" id="calendar-settings-button" type="button" aria-label="구글 캘린더 연결 설정">Google 캘린더 연결</button>
+          </div>
+        </div>
+        <p class="calendar-notice" id="agenda-notice" role="status" hidden></p>
+        <ul class="agenda-items" id="agenda-items"></ul>
+      </section>
+      </div>
     </main>
   </div>
   <dialog class="schedule-dialog" id="schedule-dialog" aria-labelledby="schedule-heading">
     <form id="schedule-form" method="dialog">
-      <h2 id="schedule-heading">내일 어린이집</h2>
+      <h2 id="schedule-heading">어린이집 일정</h2>
       <p id="schedule-date"></p>
       <label><input name="attendance" type="radio" value="auto" checked> 달력대로</label>
       <label><input name="attendance" type="radio" value="go"> 🎒 어린이집에 가요</label>
@@ -586,6 +624,24 @@
         <button class="context-action" value="cancel">취소</button>
         <button class="context-action" value="save">저장</button>
       </div>
+    </form>
+  </dialog>
+  <dialog class="schedule-dialog calendar-settings" id="calendar-settings" aria-labelledby="calendar-heading">
+    <h2 id="calendar-heading">Google 캘린더</h2>
+    <label class="calendar-field">웹 클라이언트 ID
+      <input id="google-client" type="text" autocomplete="off" spellcheck="false"
+        pattern="[A-Za-z0-9_\-]+\.apps\.googleusercontent\.com" required>
+    </label>
+    <p>이 사이트 주소를 허용한 웹 클라이언트 ID를 입력하세요. <a href="https://developers.google.com/identity/oauth2/web/guides/get-google-api-clientid" target="_blank" rel="noopener noreferrer">발급 방법</a></p>
+    <button class="context-action" id="google-connect" type="button">Google로 연결</button>
+    <label class="calendar-field" id="calendar-field" hidden>표시할 캘린더
+      <select id="calendar-select"></select>
+    </label>
+    <p id="calendar-rules" hidden>하루 종일 일정의 제목이 ‘휴원’, ‘방학’, ‘어린이집 휴원’이거나 ‘[휴원]’, ‘[방학]’으로 시작하면 쉬는 날로 표시해요.</p>
+    <p id="google-status" role="status" hidden></p>
+    <form class="schedule-actions" method="dialog">
+      <button class="context-action" id="google-disconnect" type="button" hidden>연결 해제</button>
+      <button class="context-action" type="submit">닫기</button>
     </form>
   </dialog>
 
@@ -665,21 +721,39 @@
     };
     const attendanceKey = "my-day:attendance:v1";
     const weatherLocationKey = "my-day:weather-place:v1";
+    const calendarKey = "my-day:google-calendar:v1";
+    const defaultGoogleClient = "5037670055-5ki79a1an3mfg5p9tad3tbhnn6j5m76t.apps.googleusercontent.com";
+    const calendarScopes = [
+      "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+      "https://www.googleapis.com/auth/calendar.events.readonly",
+    ];
     const dateFormat = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", weekday: "short" });
     const timeFormat = new Intl.DateTimeFormat("ko-KR", { hour: "numeric", minute: "2-digit", hour12: true });
     const routineChoices = [...document.querySelectorAll(".routine-choice")];
     const pad = (value) => String(value).padStart(2, "0");
     const dateKey = (now) => [now.getFullYear(), pad(now.getMonth() + 1), pad(now.getDate())].join("-");
+    const localDay = (now, offset = 0) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
     const timeOfDay = (now) => now.getHours() < 12 ? "morning" : "home";
     let date = dateKey(new Date());
     let dayPart = timeOfDay(new Date());
     let selected = dayPart;
     let checks = readChecks();
-    let attendance = readLocal(attendanceKey);
+    let attendance = readAttendance();
     let editingDate;
     let weatherPlace = readWeatherPlace();
     let nextWeatherCheck = 0;
     let weatherRequest = 0;
+    let calendarSettings = readLocal(calendarKey) || {};
+    let calendarGrant;
+    let calendarData;
+    let calendarProblem = "";
+    let calendarList = [];
+    let googleScript;
+    let googleAttempt = 0;
+    let agendaRequest = 0;
+    let agendaRequestDay = "";
+    let nextAgendaCheck = 0;
+    let agendaPending = false;
 
     function readLocal(key) {
       try {
@@ -701,6 +775,12 @@
       const saved = readLocal(routineKey);
       if (saved?.date === date && Array.isArray(saved.morning) && Array.isArray(saved.home)) return saved;
       return { date, morning: [], home: [] };
+    }
+
+    function readAttendance() {
+      const saved = readLocal(attendanceKey);
+      if (saved?.days) return saved.days;
+      return saved?.date ? { [saved.date]: saved.choice } : {};
     }
 
     function readWeatherPlace() {
@@ -793,55 +873,330 @@
       }, { timeout: 8_000 });
     };
 
-    function tomorrowPlan(now = new Date()) {
-      const tomorrow = new Date(now);
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      const key = dateKey(tomorrow);
-      const calendar = holidays[tomorrow.getFullYear()];
+    function planFor(dayDate, events) {
+      const key = dateKey(dayDate);
+      const calendar = holidays[dayDate.getFullYear()];
       const holiday = calendar?.[key.slice(5)];
-      const weekend = tomorrow.getDay() === 0 || tomorrow.getDay() === 6;
-      const manual = attendance?.date === key && ["go", "rest"].includes(attendance.choice);
-      const away = manual ? attendance.choice === "go" : holiday || weekend ? false : calendar ? true : null;
-      const day = holiday ? (holiday.endsWith("공휴일") ? holiday : holiday + " 공휴일") :
+      const weekend = dayDate.getDay() === 0 || dayDate.getDay() === 6;
+      const choice = attendance[key];
+      const manual = choice === "go" || choice === "rest";
+      const closure = events?.find((event) => event.closure);
+      const away = manual ? choice === "go" : closure || holiday || weekend ? false : calendar ? true : null;
+      const calendarDay = holiday ? (holiday.endsWith("공휴일") ? holiday : holiday + " 공휴일") :
         weekend ? "주말" : calendar ? "평일" : "공휴일 확인 필요";
-      return { key, away, date: dateFormat.format(tomorrow), day, manual };
+      const day = calendarDay + (closure ? " · 캘린더 휴원/방학" : "");
+      return { key, away, date: dateFormat.format(dayDate), day, manual };
     }
 
     function showContext(now = new Date()) {
       const morning = selected === "morning";
+      const when = morning ? "오늘" : "내일";
+      const day = localDay(now, morning ? 0 : 1);
       $("morning-details").hidden = !morning;
-      const card = $("tomorrow-card");
-      card.hidden = morning;
       if (morning) {
         showClock(now);
         refreshWeather();
-        return;
       }
-      const plan = tomorrowPlan(now);
+      const events = eventsOn(day);
+      const plan = planFor(day, events);
+      const card = $("attendance-card");
       card.dataset.away = String(plan.away);
-      $("tomorrow-icon").textContent = plan.away === null ? "🗓️" : plan.away ? "🎒" : "🏡";
-      $("tomorrow-summary").textContent = plan.away === null ? "내일 일정 확인" :
-        plan.away ? "내일 어린이집 가요" : "내일은 쉬어요";
+      $("attendance-icon").textContent = plan.away === null ? "🗓️" : plan.away ? "🎒" : "🏡";
+      $("attendance-summary").textContent = plan.away === null ? when + " 일정 확인" :
+        plan.away ? when + " 어린이집 가요" : when + "은 쉬어요";
       const meta = plan.date + " · " + plan.day + (plan.manual ? " · 보호자 설정" : "");
-      $("tomorrow-meta").textContent = meta;
-      $("tomorrow-meta").title = meta;
+      $("attendance-meta").textContent = meta;
+      $("attendance-meta").title = meta;
+      $("schedule-button").setAttribute("aria-label", when + " 어린이집 일정 변경");
+      showAgenda(day, when, events);
+      refreshAgenda(now);
     }
 
     const scheduleDialog = $("schedule-dialog");
     const scheduleForm = $("schedule-form");
     $("schedule-button").onclick = () => {
-      const plan = tomorrowPlan();
+      const morning = selected === "morning";
+      const day = localDay(new Date(), morning ? 0 : 1);
+      const plan = planFor(day, eventsOn(day));
       editingDate = plan.key;
+      $("schedule-heading").textContent = morning ? "오늘 어린이집" : "내일 어린이집";
       $("schedule-date").textContent = plan.date + " · " + plan.day;
-      scheduleForm.elements.attendance.value = plan.manual ? attendance.choice : "auto";
+      scheduleForm.elements.attendance.value = plan.manual ? attendance[editingDate] : "auto";
       scheduleDialog.returnValue = "cancel";
       scheduleDialog.showModal();
     };
     scheduleDialog.onclose = () => {
       if (scheduleDialog.returnValue !== "save") return;
-      attendance = { date: editingDate, choice: scheduleForm.elements.attendance.value };
-      saveLocal(attendanceKey, attendance);
+      const today = dateKey(new Date());
+      attendance = Object.fromEntries(Object.entries(attendance).filter(([key]) => key >= today));
+      const choice = scheduleForm.elements.attendance.value;
+      if (choice === "auto") delete attendance[editingDate];
+      else if (editingDate >= today) attendance[editingDate] = choice;
+      saveLocal(attendanceKey, { days: attendance });
       showContext();
+    };
+
+    function currentGrant() {
+      return calendarGrant && Date.now() < calendarGrant.expiresAt ? calendarGrant : null;
+    }
+
+    function normalizeEvent(event) {
+      if (event.status === "cancelled") return null;
+      const title = typeof event.summary === "string" && event.summary.trim() ? event.summary.trim() : "제목 없는 일정";
+      if (event.start?.date && event.end?.date) {
+        const closure = /^(?:\[(?:휴원|방학)\]|(?:어린이집\s*)?(?:휴원|(?:여름\s*|겨울\s*)?방학)$)/u.test(title.normalize("NFC"));
+        return { title, start: event.start.date, end: event.end.date, allDay: true, closure };
+      }
+      const start = Date.parse(event.start?.dateTime);
+      if (!Number.isFinite(start)) return null;
+      const end = Date.parse(event.end?.dateTime);
+      return { title, start, end: Number.isFinite(end) ? Math.max(end, start + 1) : start + 1 };
+    }
+
+    function eventsOn(day) {
+      const key = dateKey(day);
+      if (!calendarData || key < calendarData.start || key >= calendarData.end) return null;
+      const start = day.getTime();
+      const end = localDay(day, 1).getTime();
+      return calendarData.items.filter((event) => event.allDay ? event.start <= key && event.end > key :
+        event.start < end && event.end > start);
+    }
+
+    function showAgenda(day, when, events) {
+      $("agenda-title").textContent = when + " 일정";
+      const connect = $("calendar-settings-button");
+      const connected = !!currentGrant();
+      const refresh = $("calendar-refresh");
+      connect.textContent = !calendarSettings.clientId ? "Google 캘린더 연결" : connected ? "설정" : "다시 연결";
+      refresh.hidden = !connected || !calendarSettings.calendarId;
+      refresh.disabled = agendaPending;
+      const notice = !calendarSettings.clientId ? "" :
+        !connected ? (events ? "마지막으로 불러온 일정이에요. 다시 연결하면 갱신해요." : "일정을 보려면 Google을 다시 연결하세요.") :
+        calendarProblem || (!calendarSettings.calendarId ? "표시할 캘린더를 골라 주세요." :
+          !events ? "일정을 불러오는 중" : events.length ? "" : "예정된 일정이 없어요.");
+      $("agenda-notice").hidden = !notice;
+      $("agenda-notice").textContent = notice;
+      $("agenda-items").replaceChildren(...(events || []).map((event) => {
+        const item = document.createElement("li");
+        item.className = "agenda-item";
+        const time = document.createElement(event.allDay ? "span" : "time");
+        if (event.allDay) {
+          time.textContent = "하루 종일";
+        } else {
+          const ongoing = event.start < day.getTime();
+          const at = new Date(ongoing ? event.end : event.start);
+          time.dateTime = at.toISOString();
+          time.textContent = (ongoing ? "~ " : "") + timeFormat.format(at);
+        }
+        const title = document.createElement("strong");
+        title.textContent = event.title;
+        item.append(time, title);
+        return item;
+      }));
+    }
+
+    async function googleItems(path, params, token) {
+      const items = [];
+      const seen = new Set();
+      do {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12_000);
+        try {
+          const response = await fetch("https://www.googleapis.com/calendar/v3/" + path + "?" + params, {
+            headers: { Authorization: "Bearer " + token }, credentials: "omit", signal: controller.signal,
+          });
+          if (!response.ok) throw Object.assign(new Error("Google Calendar request failed"), { status: response.status });
+          const page = await response.json();
+          items.push(...(page.items || []));
+          if (!page.nextPageToken) break;
+          if (seen.has(page.nextPageToken)) throw new Error("Repeated page token");
+          seen.add(page.nextPageToken);
+          params.set("pageToken", page.nextPageToken);
+        } finally {
+          clearTimeout(timeout);
+        }
+      } while (true);
+      return items;
+    }
+
+    function clearAgenda() {
+      agendaRequest++;
+      nextAgendaCheck = 0;
+      agendaPending = false;
+      calendarData = null;
+      calendarProblem = "";
+    }
+
+    async function refreshAgenda(now) {
+      const grant = currentGrant();
+      const calendarId = calendarSettings.calendarId;
+      const start = localDay(now);
+      const key = dateKey(start);
+      if (!grant || !calendarId || (key === agendaRequestDay && Date.now() < nextAgendaCheck)) return;
+      agendaRequestDay = key;
+      nextAgendaCheck = Date.now() + 300_000;
+      const request = ++agendaRequest;
+      agendaPending = true;
+      $("calendar-refresh").disabled = true;
+      const end = localDay(start, 2);
+      const params = new URLSearchParams({
+        timeMin: start.toISOString(), timeMax: end.toISOString(), singleEvents: "true", orderBy: "startTime",
+        fields: "nextPageToken,items(summary,status,start,end)",
+      });
+      try {
+        const items = await googleItems("calendars/" + encodeURIComponent(calendarId) + "/events", params, grant.token);
+        if (request !== agendaRequest) return;
+        calendarData = { start: key, end: dateKey(end), items: items.map(normalizeEvent).filter(Boolean) };
+        calendarProblem = "";
+      } catch (error) {
+        if (request !== agendaRequest) return;
+        if (error.status === 401) calendarGrant = null;
+        nextAgendaCheck = Date.now() + 120_000;
+        calendarProblem = calendarData ? "업데이트를 못 해 마지막 일정을 표시해요." : "일정을 가져오지 못했어요. 연결 설정을 확인해 주세요.";
+      }
+      agendaPending = false;
+      showContext();
+    }
+
+    $("calendar-refresh").onclick = () => {
+      nextAgendaCheck = 0;
+      refreshAgenda(new Date());
+    };
+
+    const googleDialog = $("calendar-settings");
+    const googleConnect = $("google-connect");
+    const calendarSelect = $("calendar-select");
+    function googleStatus(message) {
+      $("google-status").textContent = message;
+      $("google-status").hidden = !message;
+    }
+
+    function renderCalendarSettings() {
+      const connected = !!currentGrant();
+      $("calendar-field").hidden = !connected || !calendarList.length;
+      $("calendar-rules").hidden = !connected || !calendarList.length;
+      $("google-disconnect").hidden = !calendarSettings.clientId;
+      calendarSelect.replaceChildren(new Option("캘린더 고르기", ""), ...calendarList.map((calendar) =>
+        new Option(calendar.summaryOverride || calendar.summary || "캘린더", calendar.id)
+      ));
+      calendarSelect.value = calendarSettings.calendarId || "";
+    }
+
+    function loadGoogle() {
+      if (window.google?.accounts?.oauth2 || googleScript) return;
+      googleConnect.disabled = true;
+      const script = document.createElement("script");
+      googleScript = script;
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      const fail = () => {
+        if (googleScript !== script) return;
+        script.remove();
+        googleScript = undefined;
+        googleConnect.disabled = false;
+        googleStatus("Google 연결 도구를 불러오지 못했어요. 다시 눌러 주세요.");
+      };
+      script.onload = () => {
+        clearTimeout(timeout);
+        if (googleScript !== script) return;
+        if (!window.google?.accounts?.oauth2) return fail();
+        googleConnect.disabled = false;
+      };
+      script.onerror = () => { clearTimeout(timeout); fail(); };
+      const timeout = setTimeout(fail, 12_000);
+      document.head.append(script);
+    }
+
+    $("calendar-settings-button").onclick = () => {
+      $("google-client").value = calendarSettings.clientId || defaultGoogleClient;
+      googleStatus("");
+      renderCalendarSettings();
+      googleDialog.showModal();
+      loadGoogle();
+    };
+
+    googleConnect.onclick = () => {
+      const input = $("google-client");
+      input.value = input.value.trim();
+      if (!input.reportValidity()) return;
+      const oauth = window.google?.accounts?.oauth2;
+      if (!oauth) {
+        loadGoogle();
+        return;
+      }
+      const clientId = input.value;
+      const attempt = ++googleAttempt;
+      const fail = (message) => {
+        if (attempt !== googleAttempt) return;
+        googleConnect.disabled = false;
+        googleStatus(message);
+      };
+      googleConnect.disabled = true;
+      googleStatus("Google에서 권한을 확인해 주세요.");
+      try {
+        const client = oauth.initTokenClient({
+          client_id: clientId,
+          scope: calendarScopes.join(" "),
+          include_granted_scopes: false,
+          error_callback: () => fail("Google 창이 닫혔거나 열리지 않았어요. 다시 눌러 주세요."),
+          callback: async (response) => {
+            if (attempt !== googleAttempt) return;
+            if (response.error || !response.access_token || !oauth.hasGrantedAllScopes(response, ...calendarScopes)) {
+              return fail("캘린더 목록과 일정의 읽기 권한을 허용해 주세요.");
+            }
+            const expiresIn = Number(response.expires_in);
+            if (!Number.isFinite(expiresIn) || expiresIn <= 0) return fail("연결 정보를 받지 못했어요. 다시 연결해 주세요.");
+            calendarGrant = { token: response.access_token, expiresAt: Date.now() + expiresIn * 1000 };
+            const lastId = calendarSettings.clientId === clientId ? calendarSettings.calendarId : "";
+            calendarSettings = { clientId, calendarId: "" };
+            calendarList = [];
+            clearAgenda();
+            showContext();
+            try {
+              const list = await googleItems("users/me/calendarList", new URLSearchParams({
+                minAccessRole: "reader", fields: "nextPageToken,items(id,summary,summaryOverride)",
+              }), response.access_token);
+              if (attempt !== googleAttempt) return;
+              calendarList = list;
+              if (calendarList.some(({ id }) => id === lastId)) calendarSettings.calendarId = lastId;
+              saveLocal(calendarKey, calendarSettings);
+              googleStatus(calendarList.length ? "연결됐어요. 표시할 캘린더를 골라 주세요." : "읽을 수 있는 캘린더가 없어요.");
+            } catch {
+              if (attempt !== googleAttempt) return;
+              googleStatus("캘린더 목록을 가져오지 못했어요. Google Calendar API 설정을 확인해 주세요.");
+            }
+            googleConnect.disabled = false;
+            renderCalendarSettings();
+            showContext();
+          },
+        });
+        client.requestAccessToken({ prompt: "" });
+      } catch {
+        fail("Google 연결 설정을 확인해 주세요.");
+      }
+    };
+
+    calendarSelect.onchange = () => {
+      calendarSettings.calendarId = calendarSelect.value;
+      saveLocal(calendarKey, calendarSettings);
+      clearAgenda();
+      showContext();
+    };
+
+    $("google-disconnect").onclick = () => {
+      googleAttempt++;
+      const grant = currentGrant();
+      calendarGrant = null;
+      calendarList = [];
+      calendarSettings = {};
+      saveLocal(calendarKey, calendarSettings);
+      clearAgenda();
+      $("google-client").value = defaultGoogleClient;
+      googleConnect.disabled = false;
+      renderCalendarSettings();
+      googleStatus("연결을 해제했어요.");
+      showContext();
+      if (grant) window.google.accounts.oauth2.revoke(grant.token, () => {});
     };
 
     function showGrapes() {
@@ -970,10 +1325,19 @@
         checks = readChecks();
         renderRoutine();
       } else if (event.key === attendanceKey) {
-        attendance = readLocal(attendanceKey);
+        attendance = readAttendance();
         showContext();
       } else if (event.key === weatherLocationKey) {
         setWeatherPlace(readWeatherPlace());
+      } else if (event.key === calendarKey) {
+        googleAttempt++;
+        calendarGrant = null;
+        calendarList = [];
+        calendarSettings = readLocal(calendarKey) || {};
+        clearAgenda();
+        googleConnect.disabled = false;
+        renderCalendarSettings();
+        showContext();
       }
     });
 
